@@ -1,0 +1,105 @@
+#include <windows.h>
+#include <iostream>
+#include <math.h>
+#include <stdio.h>
+#include <GL/gl.h>
+#include <GL/glut.h>
+ 
+using namespace std;
+ 
+int X1, Y1, X2, Y2;
+int X3, Y3, X4, Y4; // For second line
+ 
+// Function to draw coordinate axes
+void drawAxes() {
+    glColor3ub(0, 0, 0); // Black axes
+    glBegin(GL_LINES);
+        glVertex2i(-100, 0);
+        glVertex2i(100, 0);  // X-axis
+        glVertex2i(0, -100);
+        glVertex2i(0, 100);  // Y-axis
+    glEnd();
+ 
+    // X and Y labels (optional)
+    glRasterPos2i(105, 0);
+    glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, 'X');
+    glRasterPos2i(0, 105);
+    glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, 'Y');
+}
+ 
+// DDA algorithm function (can draw any line)
+void drawLineDDA(int X1, int Y1, int X2, int Y2, int r, int g, int b)
+{
+    glColor3ub(r, g, b); // Set color for this line
+ 
+    int dx = X2 - X1;
+    int dy = Y2 - Y1;
+ 
+    int steps = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
+ 
+    float Xinc = dx / (float)steps;
+    float Yinc = dy / (float)steps;
+ 
+    float X = X1;
+    float Y = Y1;
+ 
+    glBegin(GL_POINTS);
+    for (int i = 0; i <= steps; i++)
+    {
+        glVertex2i(round(X), round(Y));
+        X += Xinc;
+        Y += Yinc;
+    }
+    glEnd();
+}
+ 
+// Display function
+void display()
+{
+    glClear(GL_COLOR_BUFFER_BIT);
+ 
+    // Draw coordinate axes
+    drawAxes();
+ 
+    // Draw first line (Green)
+    drawLineDDA(X1, Y1, X2, Y2, 0, 255, 0);
+ 
+    // Draw second line (Red)
+    drawLineDDA(X3, Y3, X4, Y4, 255, 0, 0);
+ 
+    glFlush();
+}
+ 
+// Initialization
+void myInit(void)
+{
+    glClearColor(1.0, 1.0, 1.0, 0.0); // White background
+    glColor3ub(0, 200, 0);
+    glPointSize(4.0);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(-100, 100, -100, 100);
+}
+ 
+int main(int argc, char** argv)
+{
+    glutInit(&argc, argv);
+    glutInitDisplayMode(GLUT_SINGLE | GLUT_RGB);
+    glutInitWindowSize(640, 480);
+    glutInitWindowPosition(100, 150);
+    glutCreateWindow("DDA LINE DRAWING ALGORITHM");
+ 
+    cout << "Enter Line 1 initial point (X1, Y1): ";
+    cin >> X1 >> Y1;
+    cout << "Enter Line 1 final point (X2, Y2): ";
+    cin >> X2 >> Y2;
+ 
+    cout << "Enter Line 2 initial point (X3, Y3): ";
+    cin >> X3 >> Y3;
+    cout << "Enter Line 2 final point (X4, Y4): ";
+    cin >> X4 >> Y4;
+ 
+    glutDisplayFunc(display);
+    myInit();
+    glutMainLoop();
+}
